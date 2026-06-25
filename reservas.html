@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservas — Arraiá CCF 2026</title>
+  <link rel="stylesheet" href="reserva.css">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800;900&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="icon.ico" type="image/x-icon">
+</head>
+<body>
+
+  <div id="bg-particles"></div>
+
+  <div class="bandeirinhas-container">
+    <div id="bandeirinhas"></div>
+  </div>
+
+  <a href="https://wa.me/5517992309520" target="_blank" rel="noopener" class="btn-whatsapp-res" title="Fale pelo WhatsApp">💬</a>
+
+  <div class="page-wrapper">
+    <div class="container">
+
+      <nav class="breadcrumb">
+        <a href="index.html">🏠 Início</a>
+        <span class="bc-sep">›</span>
+        <span class="bc-active">Reservas</span>
+        <span class="bc-sep">›</span>
+        <span class="bc-next">Mesas</span>
+      </nav>
+
+      <div class="header-festivo">
+        <span class="icone-topo"></span>
+        <h1>Área de Reservas</h1>
+        <p class="subtitulo">Garanta o seu espaço no Arraiá CCF 2026!</p>
+        <div class="info-evento">
+          <span>📅 28 de junho</span>
+          <span>📍 Buffet Villa Conte</span>
+          <span>⏰ 12h às 21h</span>
+        </div>
+      </div>
+
+      <p class="escolha-texto">O que você deseja fazer?</p>
+
+      <div class="opcoes">
+        <a href="mapa.html" class="opcao-card mapa">
+          <span class="opcao-icon">🗺️</span>
+          <h2>Ver Mapa</h2>
+          <p>Visualize a planta do evento e escolha sua mesa com calma</p>
+          <span class="opcao-btn">Ver Mapa →</span>
+        </a>
+
+        <a href="mesas.html" class="opcao-card reservar">
+          <span class="opcao-icon">🎟️</span>
+          <h2>Reservar Mesa</h2>
+          <p>Faça sua reserva e garanta seu lugar na festa</p>
+          <span class="opcao-btn">Reservar Agora →</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* Bandeirinhas */
+    const cores = ['#E63324','#FFD500','#2E7D32','#1565C0','#FF6B00','#9C27B0','#E91E63','#FF8F00'];
+    const tamanhos = [{w:26,h:44},{w:30,h:52},{w:22,h:38}];
+    const bandContainer = document.getElementById('bandeirinhas');
+    const quantidade = Math.ceil(window.innerWidth / 30) + 12;
+    for (let i = 0; i < quantidade; i++) {
+      const flag = document.createElement('span');
+      flag.className = 'bandeirinha';
+      const t = tamanhos[i % tamanhos.length];
+      flag.style.background = cores[i % cores.length];
+      flag.style.width  = t.w + 'px';
+      flag.style.height = t.h + 'px';
+      flag.style.setProperty('--bdur', `${(2.2 + Math.random() * 1.6).toFixed(2)}s`);
+      flag.style.setProperty('--bdel', `-${(Math.random() * 2.5).toFixed(2)}s`);
+      bandContainer.appendChild(flag);
+    }
+
+    /* Partículas flutuantes */
+    const bgEl = document.getElementById('bg-particles');
+    const pShapes = ['🎈','⭐','🌟','🌽','🔥','🎊','🪗','🏮','🎵','🪅','🎆'];
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('span');
+      p.className   = 'bg-particle';
+      p.textContent = pShapes[Math.floor(Math.random() * pShapes.length)];
+      const sz    = 14 + Math.random() * 20;
+      const drift = (-80 + Math.random() * 160).toFixed(0);
+      const rot   = (Math.random() > 0.5 ? 1 : -1) * (90 + Math.random() * 180);
+      p.style.cssText = [
+        `left: ${(Math.random() * 100).toFixed(1)}%`,
+        `font-size: ${sz.toFixed(1)}px`,
+        `--dur: ${(12 + Math.random() * 18).toFixed(1)}s`,
+        `--delay: -${(Math.random() * 20).toFixed(1)}s`,
+        `--drift: ${drift}px`,
+        `--rot: ${rot.toFixed(0)}deg`,
+        `--op: ${(0.18 + Math.random() * 0.22).toFixed(2)}`
+      ].join(';');
+      bgEl.appendChild(p);
+    }
+  </script>
+</body>
+</html>

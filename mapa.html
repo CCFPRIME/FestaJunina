@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mapa do Arraiá CCF 2026</title>
+  <link rel="icon" href="icon.ico" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --amarelo: #FFD500;
+      --vermelho: #E63324;
+      --laranja:  #FF6B00;
+      --bottom-h: 70px;
+    }
+
+    body {
+      background: #1a0800;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+      height: 100dvh;
+      width: 100vw;
+    }
+
+    /* ══════════════════════════════
+       HEADER  (bandeirinhas + título)
+    ══════════════════════════════ */
+    #header {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      z-index: 25;
+      background: linear-gradient(180deg, #150600 0%, #1a0800 55%, rgba(26,8,0,0) 100%);
+      padding-bottom: 10px;
+    }
+
+    /* corda horizontal */
+    .cord {
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(180,130,40,.75) 8%,
+        rgba(180,130,40,.75) 92%,
+        transparent 100%);
+    }
+
+    /* fila de bandeirinhas, dependurada na corda */
+    #flags {
+      display: flex;
+      align-items: flex-start;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .flag {
+      display: inline-block;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,.55));
+      transform-origin: top center;
+      animation: swing var(--dur, 2.5s) ease-in-out var(--del, 0s) infinite alternate;
+    }
+
+    @keyframes swing {
+      from { transform: rotate(-6deg); }
+      to   { transform: rotate( 6deg); }
+    }
+
+    /* título */
+    #titulo {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 900;
+      font-size: clamp(16px, 4vw, 28px);
+      color: var(--amarelo);
+      text-align: center;
+      padding: 4px 12px 0;
+      text-shadow: 0 0 18px rgba(255,213,0,.5), 2px 2px 0 rgba(0,0,0,.7);
+      letter-spacing: .5px;
+    }
+
+    #titulo span { color: var(--laranja); }
+
+    /* ══════════════════════════════
+       VIEWPORT DO MAPA
+    ══════════════════════════════ */
+    #mapaViewport {
+      position: fixed;
+      left: 0; right: 0;
+      /* top e bottom definidos via JS depois do header carregar */
+      overflow: hidden;
+      touch-action: none;   /* evita scroll/zoom nativo do browser */
+      cursor: grab;
+      background: #0d0400;
+      z-index: 5;
+    }
+
+    #mapaViewport.grabbing { cursor: grabbing; }
+
+    /* inner recebe o transform */
+    #mapaInner {
+      position: absolute;
+      top: 0; left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #mapaInner img {
+      display: block;
+      width: 2100px;
+      max-width: none;
+      user-select: none;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    /* ══════════════════════════════
+       CONTROLES (direita, centro)
+    ══════════════════════════════ */
+    #controles {
+      position: fixed;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,213,0,.45);
+      background: rgba(15,5,0,.88);
+      color: var(--amarelo);
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .18s, border-color .18s, transform .12s;
+      box-shadow: 0 3px 12px rgba(0,0,0,.6);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      line-height: 1;
+    }
+
+    .ctrl-btn:hover  { background: rgba(255,213,0,.2); border-color: var(--amarelo); }
+    .ctrl-btn:active { transform: scale(.9); }
+    .ctrl-btn.reset  { font-size: 18px; color: #fff; border-color: rgba(255,255,255,.3); }
+
+    .zoom-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--amarelo);
+      background: rgba(15,5,0,.88);
+      border: 1px solid rgba(255,213,0,.3);
+      border-radius: 20px;
+      padding: 3px 8px;
+      min-width: 44px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .ctrl-sep { width: 28px; height: 1px; background: rgba(255,213,0,.22); }
+
+    /* ══════════════════════════════
+       BARRA INFERIOR
+    ══════════════════════════════ */
+    #barraBottom {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%;
+      height: var(--bottom-h);
+      display: flex;
+      z-index: 30;
+      box-shadow: 0 -4px 20px rgba(0,0,0,.6);
+    }
+
+    .btn-nav {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: clamp(13px, 3.5vw, 18px);
+      color: #fff;
+      transition: filter .18s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-nav:active { filter: brightness(.82); }
+    .btn-nav .ico   { font-size: 20px; }
+
+    .btn-voltar {
+      background: linear-gradient(135deg, #2c1a0a, #3d2510);
+      border-right: 2px solid rgba(255,213,0,.18);
+      color: #ffc84a;
+    }
+
+    .btn-reservar {
+      background: linear-gradient(135deg, #b02000, #e63324 60%, #ff5500);
+    }
+
+    .btn-reservar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(255,255,255,.15) 0%, transparent 70%);
+      animation: pulseGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0; }
+      50%       { opacity: 1; }
+    }
+
+    /* ══════════════════════════════
+       HINT (some após 4s)
+    ══════════════════════════════ */
+    #hint {
+      position: fixed;
+      bottom: calc(var(--bottom-h) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: rgba(15,5,0,.84);
+      border: 1px solid rgba(255,213,0,.28);
+      border-radius: 18px;
+      color: rgba(255,213,0,.88);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 14px;
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 1;
+      transition: opacity .6s;
+    }
+
+    #hint.gone { opacity: 0; }
+
+    /* ══════════════════════════════
+       TOAST
+    ══════════════════════════════ */
+    #toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: rgba(15,5,0,.92);
+      border: 1px solid var(--amarelo);
+      border-radius: 10px;
+      color: var(--amarelo);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 18px;
+      pointer-events: none;
+      opacity: 0;
+      white-space: nowrap;
+      transition: opacity .3s;
+    }
+
+    #toast.show { opacity: 1; }
+
+    /* ══════════════════════════════
+       PARTÍCULAS DE FUNDO
+    ══════════════════════════════ */
+    #bgParticles {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bgp {
+      position: absolute;
+      bottom: -40px;
+      opacity: var(--op, .18);
+      animation: floatUp var(--dur, 16s) var(--del, 0s) linear infinite;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(0)      translateX(0)             rotate(0deg);              opacity: var(--op); }
+      50%  { transform: translateY(-50vh)  translateX(var(--dx,40px)) rotate(calc(var(--rot,180deg)/2)); }
+      100% { transform: translateY(-105vh) translateX(0)             rotate(var(--rot,180deg));  opacity: 0; }
+    }
+
+    /* ══════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════ */
+    @media (max-width: 480px) {
+      #controles { right: 8px; gap: 4px; }
+      .ctrl-btn   { width: 38px; height: 38px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PARTÍCULAS -->
+  <div id="bgParticles"></div>
+
+  <!-- HEADER: corda + bandeirinhas + título -->
+  <header id="header">
+    <div class="cord"></div>
+    <div id="flags"></div>
+    <div id="titulo">🗺️ Mapa do <span>Arraiá CCF</span> 2026</div>
+  </header>
+
+  <!-- VIEWPORT DO MAPA -->
+  <div id="mapaViewport">
+    <div id="mapaInner">
+      <img src="MapaOFC.png" alt="Mapa do Arraiá CCF 2026" id="mapaImg">
+    </div>
+  </div>
+
+  <!-- CONTROLES -->
+  <div id="controles">
+    <button class="ctrl-btn"       id="btnIn"    title="Aproximar">＋</button>
+    <span   class="zoom-tag"       id="zoomLbl">100%</span>
+    <button class="ctrl-btn"       id="btnOut"   title="Afastar">－</button>
+    <div class="ctrl-sep"></div>
+    <button class="ctrl-btn reset" id="btnReset" title="Centralizar">⊙</button>
+  </div>
+
+  <!-- HINT -->
+  <div id="hint">✋ Arraste para mover &nbsp;·&nbsp; 🔍 Scroll / botões para zoom</div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- BARRA INFERIOR -->
+  <div id="barraBottom">
+    <a href="index.html" class="btn-nav btn-voltar">
+      <span class="ico">⬅</span> Voltar
+    </a>
+    <a href="mesas.html" class="btn-nav btn-reservar">
+      <span class="ico">🪑</span> Reservar Mesa
+    </a>
+  </div>
+
+<script>
+/* ════════════════════════════════════════
+   BANDEIRINHAS
+════════════════════════════════════════ */
+const CORES    = ['#E63324','#FFD500','#2E7D32','#1565C0','#FF6B00','#9C27B0','#E91E63','#FF8F00'];
+const TAMANHOS = [{w:26,h:44},{w:30,h:52},{w:22,h:38}];
+const flagsEl  = document.getElementById('flags');
+const qty      = Math.ceil(window.innerWidth / 27) + 8;
+
+for (let i = 0; i < qty; i++) {
+  const t  = TAMANHOS[i % TAMANHOS.length];
+  const el = document.createElement('span');
+  el.className = 'flag';
+  el.style.cssText = [
+    `width:${t.w}px`,
+    `height:${t.h}px`,
+    `background:${CORES[i % CORES.length]}`,
+    `--dur:${(2.0 + Math.random() * 1.8).toFixed(2)}s`,
+    `--del:-${(Math.random() * 2.5).toFixed(2)}s`
+  ].join(';');
+  flagsEl.appendChild(el);
+}
+
+/* ════════════════════════════════════════
+   PARTÍCULAS DE FUNDO
+════════════════════════════════════════ */
+const bgEl  = document.getElementById('bgParticles');
+const PLIST = ['🎈','⭐','🌟','🌽','🔥','🎊','🪗','🏮','🎵','🪅'];
+
+for (let i = 0; i < 8; i++) {
+  const p = document.createElement('span');
+  p.className   = 'bgp';
+  p.textContent = PLIST[Math.floor(Math.random() * PLIST.length)];
+  const sz = 12 + Math.random() * 14;
+  p.style.cssText = [
+    `left:${(Math.random()*100).toFixed(1)}%`,
+    `font-size:${sz.toFixed(0)}px`,
+    `--dur:${(14+Math.random()*14).toFixed(1)}s`,
+    `--del:-${(Math.random()*20).toFixed(1)}s`,
+    `--dx:${(-60+Math.random()*120).toFixed(0)}px`,
+    `--rot:${((Math.random()>.5?1:-1)*(100+Math.random()*160)).toFixed(0)}deg`,
+    `--op:${(.1+Math.random()*.16).toFixed(2)}`
+  ].join(';');
+  bgEl.appendChild(p);
+}
+
+/* ════════════════════════════════════════
+   MAPA — PAN + ZOOM
+════════════════════════════════════════ */
+const viewport = document.getElementById('mapaViewport');
+const inner    = document.getElementById('mapaInner');
+const img      = document.getElementById('mapaImg');
+const headerEl = document.getElementById('header');
+const zoomLbl  = document.getElementById('zoomLbl');
+const toastEl  = document.getElementById('toast');
+const hintEl   = document.getElementById('hint');
+
+const IMG_W    = 2100;   // largura real da imagem (px)
+const BOTTOM_H = 70;     // altura da barra inferior
+
+let scale  = 1;
+let ox     = 0;          // offset X (pan)
+let oy     = 0;          // offset Y (pan)
+let imgH   = IMG_W * .56; // altura proporcional; atualizada ao carregar
+
+/* ── posiciona o viewport entre header e barra ── */
+function positionViewport() {
+  const hh = headerEl.offsetHeight;
+  viewport.style.top    = hh + 'px';
+  viewport.style.bottom = BOTTOM_H + 'px';
+  toastEl.style.top     = (hh + 8) + 'px';
+}
+
+/* ── clamp que PERMITE centering quando imagem cabe ── */
+function clamp(x, y, s) {
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  const iw = IMG_W * s;
+  const ih = imgH  * s;
+
+  // horizontal
+  let minX, maxX;
+  if (iw <= vw) { minX = maxX = (vw - iw) / 2; }
+  else           { minX = vw - iw; maxX = 0; }
+
+  // vertical
+  let minY, maxY;
+  if (ih <= vh) { minY = maxY = (vh - ih) / 2; }
+  else           { minY = vh - ih; maxY = 0; }
+
+  return {
+    x: Math.min(maxX, Math.max(minX, x)),
+    y: Math.min(maxY, Math.max(minY, y))
+  };
+}
+
+/* ── aplica transform ── */
+function apply(animated) {
+  inner.style.transition = animated ? 'transform .22s ease' : 'none';
+  inner.style.transform  = `translate(${ox}px,${oy}px) scale(${scale})`;
+  zoomLbl.textContent    = Math.round(scale * 100) + '%';
+}
+
+/* ── centraliza e ajusta escala ── */
+function resetView(animated) {
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  scale = Math.min(vw / IMG_W, vh / imgH, 1);
+  const c = clamp(0, 0, scale);
+  ox = c.x; oy = c.y;
+  apply(animated);
+}
+
+/* ── zoom centrado em (cx, cy) relativo ao viewport ── */
+function zoomAt(cx, cy, factor) {
+  const ns = Math.min(4, Math.max(.2, scale * factor));
+  const r  = ns / scale;
+  const nx = cx - r * (cx - ox);
+  const ny = cy - r * (cy - oy);
+  scale = ns;
+  const c = clamp(nx, ny, scale);
+  ox = c.x; oy = c.y;
+  apply(true);
+}
+
+/* ── inicializa após imagem carregar ── */
+function init() {
+  if (img.naturalWidth > 0) {
+    imgH = img.naturalHeight * (IMG_W / img.naturalWidth);
+  }
+  positionViewport();
+  resetView(false);
+}
+
+img.addEventListener('load', init);
+if (img.complete && img.naturalWidth > 0) init();
+
+window.addEventListener('resize', () => { positionViewport(); resetView(false); });
+
+/* ════════════
+   MOUSE DRAG
+════════════ */
+let dragging = false;
+let startX, startY, startOX, startOY;
+
+viewport.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  dragging = true;
+  startX = e.clientX; startY = e.clientY;
+  startOX = ox;       startOY = oy;
+  viewport.classList.add('grabbing');
+  e.preventDefault();   // evita seleção de texto
+  hideHint();
+});
+
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const c = clamp(startOX + (e.clientX - startX), startOY + (e.clientY - startY), scale);
+  ox = c.x; oy = c.y;
+  apply(false);
+});
+
+window.addEventListener('mouseup', () => {
+  if (!dragging) return;
+  dragging = false;
+  viewport.classList.remove('grabbing');
+});
+
+/* ════════════
+   WHEEL ZOOM
+════════════ */
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = viewport.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.13 : 1 / 1.13);
+}, { passive: false });
+
+/* ════════════════════
+   TOUCH (pan + pinch)
+════════════════════ */
+let prevT = null;   // snapshot de Array<{x,y}>
+
+function snapTouches(touches) {
+  // IMPORTANTE: criar snapshot imutável pois TouchList é live
+  return Array.from(touches).map(t => ({ x: t.clientX, y: t.clientY }));
+}
+
+viewport.addEventListener('touchstart', e => {
+  prevT = snapTouches(e.touches);
+  e.preventDefault();
+  hideHint();
+}, { passive: false });
+
+viewport.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const curr = snapTouches(e.touches);
+  if (!prevT) { prevT = curr; return; }
+
+  if (curr.length === 1 && prevT.length === 1) {
+    // pan simples
+    const c = clamp(ox + (curr[0].x - prevT[0].x), oy + (curr[0].y - prevT[0].y), scale);
+    ox = c.x; oy = c.y;
+    apply(false);
+
+  } else if (curr.length >= 2 && prevT.length >= 2) {
+    // pinch-to-zoom
+    const prevDist = Math.hypot(prevT[0].x - prevT[1].x, prevT[0].y - prevT[1].y);
+    const currDist = Math.hypot(curr[0].x - curr[1].x, curr[0].y - curr[1].y);
+    if (prevDist === 0) { prevT = curr; return; }
+    const r   = viewport.getBoundingClientRect();
+    const midX = ((curr[0].x + curr[1].x) / 2) - r.left;
+    const midY = ((curr[0].y + curr[1].y) / 2) - r.top;
+    zoomAt(midX, midY, currDist / prevDist);
+  }
+
+  prevT = curr;
+}, { passive: false });
+
+viewport.addEventListener('touchend', e => {
+  prevT = e.touches.length ? snapTouches(e.touches) : null;
+}, { passive: true });
+
+/* ════════════
+   BOTÕES
+════════════ */
+document.getElementById('btnIn').addEventListener('click', () => {
+  zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1.3);
+});
+
+document.getElementById('btnOut').addEventListener('click', () => {
+  zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / 1.3);
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  resetView(true);
+  showToast('Mapa centralizado!');
+});
+
+/* ════════════
+   TECLADO
+════════════ */
+document.addEventListener('keydown', e => {
+  const step = 80;
+  const mv = { ArrowLeft:[step,0], ArrowRight:[-step,0], ArrowUp:[0,step], ArrowDown:[0,-step] };
+  if (mv[e.key]) {
+    const c = clamp(ox + mv[e.key][0], oy + mv[e.key][1], scale);
+    ox = c.x; oy = c.y; apply(false); e.preventDefault();
+  }
+  if (e.key === '+' || e.key === '=') zoomAt(viewport.clientWidth/2, viewport.clientHeight/2, 1.2);
+  if (e.key === '-')                  zoomAt(viewport.clientWidth/2, viewport.clientHeight/2, 1/1.2);
+  if (e.key === '0')                  { resetView(true); showToast('Mapa centralizado!'); }
+});
+
+/* ════════════
+   HINT
+════════════ */
+let hintGone = false;
+function hideHint() {
+  if (hintGone) return;
+  hintGone = true;
+  hintEl.classList.add('gone');
+}
+setTimeout(hideHint, 4500);
+
+/* ════════════
+   TOAST
+════════════ */
+let toastTimer;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+}
+</script>
+
+  <!-- WhatsApp flutuante -->
+  <a href="https://wa.me/5517992309520" target="_blank" rel="noopener" style="position:fixed;bottom:84px;right:16px;width:48px;height:48px;background:#25D366;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;box-shadow:0 4px 16px rgba(37,211,102,0.5);z-index:900;" title="Fale pelo WhatsApp">💬</a>
+
+</body>
+</html>

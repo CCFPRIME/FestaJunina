@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <title>Reserva de Mesas — Arraiá CCF 2026</title>
+    <link rel="icon" href="icon.ico" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800;900&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background-color: #FFFBF0;
+            text-align: center;
+            margin: 0;
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+
+        /* =============================================
+           KEYFRAMES
+        ============================================= */
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes balanco {
+            0%, 100% { transform: rotate(-10deg); }
+            50%       { transform: rotate(10deg); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =============================================
+           HEADER
+        ============================================= */
+
+        header {
+            background-color: rgb(255, 213, 0);
+            background-image: radial-gradient(circle, rgba(255,255,255,0.18) 1px, transparent 1px);
+            background-size: 22px 22px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            animation: slideDown 0.55s ease forwards;
+            box-shadow: 0 3px 16px rgba(0,0,0,0.12);
+        }
+
+        header a img {
+            width: 180px;
+            margin: 15px;
+            transition: transform 0.3s ease;
+            display: block;
+        }
+
+        header a img:hover { transform: scale(1.06); }
+
+        header nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        header nav a {
+            padding: 15px 20px;
+            font-family: 'Baloo 2', 'Poppins', sans-serif;
+            font-size: 18px;
+            color: #1a0a00;
+            font-weight: 700;
+            text-decoration: none;
+            position: relative;
+            transition: color 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        header nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 8px;
+            left: 20px;
+            right: 20px;
+            height: 3px;
+            background: #E63324;
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 0.3s ease;
+            border-radius: 2px;
+        }
+
+        header nav a:hover { color: #E63324; }
+        header nav a:hover::after { transform: scaleX(1); }
+
+        /* =============================================
+           BANDEIRINHAS — REDESENHADAS COMO BANDEIRAS
+        ============================================= */
+
+        .bandeirinhas-container {
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            height: 82px;
+            background: linear-gradient(180deg, rgba(255,213,0,0.13) 0%, transparent 100%);
+        }
+
+        .bandeirinhas-container::before {
+            content: '';
+            position: absolute;
+            top: 7px;
+            left: -30px;
+            right: -30px;
+            height: 4px;
+            background: linear-gradient(to right,
+                transparent 0%,
+                #4A2000 1%,
+                #7B3F00 5%,
+                #5C2D00 50%,
+                #7B3F00 95%,
+                #4A2000 99%,
+                transparent 100%);
+            z-index: 2;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+            border-radius: 2px;
+        }
+
+        .bandeirinhas-container::after {
+            content: '';
+            position: absolute;
+            top: 13px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(0,0,0,0.08);
+            z-index: 1;
+            filter: blur(3px);
+        }
+
+        #bandeirinhas {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            flex-wrap: nowrap;
+            height: 100%;
+            padding: 0 4px;
+        }
+
+        .bandeirinha {
+            display: inline-block;
+            clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+            flex-shrink: 0;
+            margin: 9px 2px 0;
+            animation: balanco var(--bdur, 2.5s) ease-in-out infinite;
+            animation-delay: var(--bdel, 0s);
+            transform-origin: top center;
+            filter: drop-shadow(0 4px 5px rgba(0,0,0,0.32));
+            position: relative;
+            z-index: 3;
+        }
+
+        /* =============================================
+           TÍTULO
+        ============================================= */
+
+        h1 {
+            margin: 28px auto 20px;
+            max-width: 680px;
+            padding: 22px 28px;
+            font-size: 18px;
+            line-height: 1.85;
+            color: #333;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 22px rgba(0,0,0,0.09);
+            border-left: 5px solid #FFD500;
+            animation: fadeInUp 0.65s ease 0.15s both;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        h1 a {
+            color: #25D366;
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        h1 a:hover { color: #128C7E; text-decoration: underline; }
+
+        /* =============================================
+           LEGENDA DE STATUS
+        ============================================= */
+
+        h3 {
+            display: inline-flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            border-radius: 50px;
+            padding: 10px 28px;
+            box-shadow: 0 2px 14px rgba(0,0,0,0.09);
+            margin-bottom: 22px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+            line-height: 1.6;
+            text-align: center;
+            animation: fadeInUp 0.65s ease 0.3s both;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        /* =============================================
+           MAPA DE MESAS
+        ============================================= */
+
+        .backgroud { padding: 0 16px 20px; }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .mapa {
+            display: grid;
+            grid-template-columns: repeat(5, 100px);
+            gap: 14px;
+            animation: fadeInUp 0.65s ease 0.45s both;
+        }
+
+        /* =============================================
+           MESA CARDS
+        ============================================= */
+
+        .mesa {
+            width: 100px;
+            height: 90px;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.22);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.22);
+        }
+
+        .mesa b {
+            font-size: 20px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .mesa .info {
+            font-size: 10px;
+            opacity: 0.92;
+            font-weight: 500;
+            padding: 0 4px;
+            line-height: 1.3;
+        }
+
+        /* Livre */
+        .mesa.livre {
+            background: linear-gradient(140deg, #2E7D32 0%, #43A047 100%);
+            box-shadow: 0 4px 14px rgba(76, 175, 80, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .mesa.livre:hover {
+            transform: translateY(-6px) scale(1.05);
+            box-shadow: 0 12px 26px rgba(76, 175, 80, 0.55);
+        }
+
+        /* Reservada (esperando confirmação) */
+        .mesa.reservada {
+            background: linear-gradient(140deg, #E65100 0%, #FB8C00 100%);
+            box-shadow: 0 4px 14px rgba(255, 152, 0, 0.38);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .mesa.reservada:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(255, 152, 0, 0.48);
+        }
+
+        /* Ocupada / Confirmada */
+        .mesa.ocupada {
+            background: linear-gradient(140deg, #B71C1C 0%, #E53935 100%);
+            box-shadow: 0 4px 14px rgba(244, 67, 54, 0.35);
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        /* =============================================
+           RESPONSIVIDADE
+        ============================================= */
+
+        @media (max-width: 1024px) {
+            .container { flex-direction: column; align-items: center; }
+            .mapa { grid-template-columns: repeat(4, 88px); }
+            .mesa { width: 88px; height: 85px; font-size: 14px; }
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; text-align: center; }
+            header nav { justify-content: center; }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 15px; padding: 16px 18px; margin: 20px 12px; max-width: 100%; }
+            h3 { font-size: 12px; padding: 10px 16px; margin: 0 12px 18px; border-radius: 16px; }
+            .container { flex-direction: column; gap: 20px; padding: 10px; }
+            .mapa { grid-template-columns: repeat(3, 76px); gap: 10px; }
+            .mesa { width: 76px; height: 72px; font-size: 12px; }
+            .mesa b { font-size: 16px; }
+            header a img { width: 140px; }
+            header nav a { font-size: 16px; padding: 8px; }
+            header nav a::after { bottom: 4px; left: 8px; right: 8px; }
+        }
+
+        @media (max-width: 400px) {
+            .mapa { grid-template-columns: repeat(2, 70px); gap: 8px; }
+            .mesa { width: 70px; height: 68px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html"><img src="logoofc.png" alt=""></a>
+        <NAV>
+            <a href="index.html">Início</a>
+            <a href="mapa.html">Mapa</a>
+        </NAV>
+    </header>
+
+    <!-- Bandeirinhas decorativas -->
+    <div class="bandeirinhas-container">
+        <div class="bandeirinhas" id="bandeirinhas"></div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:16px 20px 0;font-family:'Baloo 2',sans-serif;font-size:0.9rem;font-weight:700;">
+      <a href="index.html" style="color:#1565C0;text-decoration:none;padding:4px 12px;border-radius:20px;background:rgba(21,101,192,0.08);transition:background 0.2s;">🏠 Início</a>
+      <span style="color:#bbb;font-size:1.1rem;">›</span>
+      <a href="reservas.html" style="color:#1565C0;text-decoration:none;padding:4px 12px;border-radius:20px;background:rgba(21,101,192,0.08);transition:background 0.2s;">Reservas</a>
+      <span style="color:#bbb;font-size:1.1rem;">›</span>
+      <span style="color:#E63324;padding:4px 12px;border-radius:20px;background:rgba(230,51,36,0.1);">Mesas</span>
+    </div>
+
+    <!-- WhatsApp flutuante -->
+    <a href="https://wa.me/5517992309520" target="_blank" rel="noopener" style="position:fixed;bottom:24px;right:20px;width:52px;height:52px;background:#25D366;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;box-shadow:0 4px 18px rgba(37,211,102,0.5);z-index:998;" title="Fale pelo WhatsApp">💬</a>
+
+    <!-- Card de atenção -->
+    <div style="max-width:680px;margin:18px auto 0;padding:0 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;background:#FFFBF0;border-left:5px solid #FF9800;border-radius:14px;padding:20px 22px;box-shadow:0 3px 14px rgba(0,0,0,0.08);flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;">
+          <p style="font-family:'Baloo 2',sans-serif;font-size:1rem;font-weight:800;color:#E65100;margin:0 0 8px;">⚠️ Atenção antes de reservar</p>
+          <p style="font-family:'Poppins',sans-serif;font-size:0.9rem;color:#555;margin:0 0 14px;line-height:1.5;">Após escolher sua mesa, entre em contato pelo WhatsApp para efetuar o pagamento e confirmar a reserva.</p>
+          <a href="https://wa.me/5517992309520" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;text-decoration:none;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:0.95rem;padding:10px 20px;border-radius:30px;box-shadow:0 3px 12px rgba(37,211,102,0.35);transition:transform 0.2s,box-shadow 0.2s;">💬 WhatsApp: 17 99230-9520</a>
+        </div>
+        <div style="background:#FFD500;border-radius:12px;padding:16px 22px;text-align:center;min-width:120px;">
+          <p style="font-family:'Baloo 2',sans-serif;font-size:1.6rem;font-weight:900;color:#1a0a00;margin:0;line-height:1.1;">R$ 600,00</p>
+          <p style="font-family:'Poppins',sans-serif;font-size:0.85rem;font-weight:700;color:#1a0a00;margin:4px 0 0;">por mesa<br>8 lugares</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="backgroud">
+        <div class="container">
+            <div>
+                <h3>Status:<br>🟢 Livre <br>  🟡 Esperando confirmação  <br>   🔴 Reservada</h3>
+                <div class="mapa" id="mapa"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script bandeirinhas (separado do módulo Firebase) -->
+    <script>
+        const cores = ['#E63324','#FFD500','#2E7D32','#1565C0','#FF6B00','#9C27B0','#E91E63','#FF8F00'];
+        const tamanhos = [
+            { w: 26, h: 44 },
+            { w: 30, h: 52 },
+            { w: 22, h: 38 }
+        ];
+        const bandCont = document.getElementById('bandeirinhas');
+        const qty = Math.ceil(window.innerWidth / 30) + 12;
+        for (let i = 0; i < qty; i++) {
+            const f = document.createElement('span');
+            f.className = 'bandeirinha';
+            const t = tamanhos[i % tamanhos.length];
+            f.style.background = cores[i % cores.length];
+            f.style.width  = t.w + 'px';
+            f.style.height = t.h + 'px';
+            f.style.setProperty('--bdur', `${(2.2 + Math.random() * 1.6).toFixed(2)}s`);
+            f.style.setProperty('--bdel', `-${(Math.random() * 2.5).toFixed(2)}s`);
+            bandCont.appendChild(f);
+        }
+    </script>
+
+    <script type="module">
+import { deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyASi2goDtS3xYrXfQa0PLUWoRJUcMTgdSo",
+  authDomain: "festajunina-28c04.firebaseapp.com",
+  projectId: "festajunina-28c04",
+  storageBucket: "festajunina-28c04.firebasestorage.app",
+  messagingSenderId: "169376723201",
+  appId: "1:169376723201:web:1cd7ec853c67b93d3aab00",
+  measurementId: "G-20Z6ESPS98"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const mapa = document.getElementById("mapa");
+const totalEl = document.getElementById("total");
+
+const totalMesas = 400;
+const TEMPO = 72 * 60 * 60 * 1000;
+
+function format(ms){
+  const s=Math.floor(ms/1000);
+  const m=Math.floor(s/60);
+  const sec=s%60;
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+
+// CRIAR MESAS
+for(let i=1;i<=totalMesas;i++){
+  const el=document.createElement("div");
+  el.className="mesa livre";
+  el.dataset.id="mesa_"+i;
+  el.innerHTML=`<b>${i}</b><div class='info'></div>`;
+
+  el.onclick=async()=>{
+    if(el.classList.contains("ocupada")) return;
+
+    const nome=prompt("Nome do responsável:");
+    if(!nome) return;
+
+    const ref=doc(db,"mesas",el.dataset.id);
+    const snap=await getDoc(ref);
+
+    if(snap.exists()){
+      const d=snap.data();
+      if(d.ocupada || Date.now()<d.expira){
+        alert("Já reservada");
+        return;
+      }
+    }
+
+    await setDoc(ref,{
+      nome,
+      ocupada:false,
+      expira:Date.now()+TEMPO
+    });
+  };
+
+  mapa.appendChild(el);
+}
+
+// TEMPO REAL + CONTADOR
+let totalReservadas=0;
+
+for(let i=1;i<=totalMesas;i++){
+  const id="mesa_"+i;
+  const el=document.querySelector(`[data-id="${id}"]`);
+  const info=el.querySelector(".info");
+
+  onSnapshot(doc(db,"mesas",id),(snap)=>{
+    if(!snap.exists()){
+      el.className="mesa livre";
+      info.innerText="Livre";
+      return;
+    }
+
+    const d=snap.data();
+
+    if(d.ocupada){
+      el.className="mesa ocupada";
+      info.innerText="Confirmado";
+      return;
+    }
+
+    const restante=d.expira-Date.now();
+
+    if(restante<=0){
+      setDoc(doc(db,"mesas",id),{}, {merge:true});
+      el.className="mesa livre";
+      info.innerText="Livre";
+      return;
+    }
+
+    el.className="mesa reservada";
+    info.innerText = `${d.nome} (Confirmação até ${formatDataHora(d.expira)})`;
+  });
+}
+
+
+////////////////////////////////
+
+async function limparExpiradas(){
+  const snap = await getDocs(collection(db,"mesas"));
+
+  snap.forEach(async (d) => {
+    const data = d.data();
+
+    if(!data.ocupada && data.expira && Date.now() > data.expira){
+      await deleteDoc(doc(db,"mesas", d.id));
+    }
+  });
+}
+
+// roda a cada 5 segundos
+setInterval(limparExpiradas, 5000);
+
+
+//////////////////////////
+
+function formatHora(timestamp){
+  const data = new Date(timestamp);
+  return data.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+
+/////////////////// forma hora
+
+
+function formatDataHora(timestamp){
+  const data = new Date(timestamp);
+
+  const hora = data.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  const dia = data.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit'
+  });
+
+  return `${hora} do dia ${dia}`;
+}
+
+
+    </script>
+
+</body>
+</html>

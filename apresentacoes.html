@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programação — Arraiá CCF 2026</title>
+  <link rel="icon" href="icon.ico" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ================================================
+       HEADER ROXO COM PADRÃO ARGYLE (DIAMANTES)
+    ================================================ */
+
+    .sec-header {
+      background-color: #8230C0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpolygon points='45%2C0 90%2C45 45%2C90 0%2C45' fill='%236B1EA8'/%3E%3C/svg%3E");
+      padding: 36px 24px 56px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Botão voltar */
+    .btn-voltar-prog {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      text-decoration: none;
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 7px 16px;
+      border-radius: 30px;
+      border: 1px solid rgba(255,255,255,0.25);
+      transition: background 0.2s;
+      z-index: 200;
+    }
+    .btn-voltar-prog:hover { background: rgba(255,255,255,0.28); }
+
+    /* Logo CCF Educational Group (topo) */
+    .logo-topo {
+      margin-bottom: 36px;
+    }
+    .logo-topo img {
+      height: 72px;
+    }
+
+    /* Duas escolas lado a lado */
+    .escolas {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 60px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+
+    .escolas > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-jk {
+      height: 110px;
+      width: auto;
+      display: block;
+    }
+
+    .logo-prime {
+      height: 150px;
+      width: auto;
+      display: block;
+    }
+
+    /* Título PROGRAMAÇÃO COMPLETA */
+    .titulo-prog {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 3rem;
+      font-weight: 900;
+      color: #FFD700;
+      letter-spacing: 5px;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.3);
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .subtitulo-prog {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      color: rgba(255,255,255,0.85);
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    /* ================================================
+       ONDA DE TRANSIÇÃO ROXO → DOURADO
+    ================================================ */
+
+    .wave-wrap {
+      background-color: #8230C0;
+      line-height: 0;
+      margin-bottom: -2px;
+    }
+    .wave-wrap svg { display: block; width: 100%; }
+
+    /* ================================================
+       SEÇÃO DOURADA — PROGRAMAÇÃO
+    ================================================ */
+
+    .sec-prog {
+      background-color: #E8AE00;
+      padding: 48px 20px 64px;
+    }
+
+    /* Bloco de horário */
+    .bloco {
+      max-width: 720px;
+      margin: 0 auto 44px;
+    }
+
+    .bloco-titulo {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #3A1400;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    /* Dois palcos em grade */
+    .palcos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+    }
+
+    .palco-col h3 {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 0.80rem;
+      font-weight: 900;
+      color: #3A1400;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-align: center;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(58,20,0,0.25);
+      margin-bottom: 12px;
+    }
+
+    .item {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.87rem;
+      color: #3A1400;
+      line-height: 1.8;
+    }
+    .item b {
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    /* Palco único centralizado (Encerramento) */
+    .palco-unico-wrap {
+      text-align: center;
+    }
+    .palco-unico-wrap h3 {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 0.80rem;
+      font-weight: 900;
+      color: #3A1400;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(58,20,0,0.25);
+      max-width: 320px;
+      margin: 0 auto 14px;
+    }
+    .items-centralizados {
+      display: inline-block;
+      text-align: left;
+    }
+
+    /* Divisor entre blocos */
+    .divisor {
+      width: 75%;
+      max-width: 500px;
+      height: 2px;
+      background: linear-gradient(to right, transparent, rgba(58,20,0,0.3), transparent);
+      margin: 0 auto 44px;
+    }
+
+    /* Mensagem final */
+    .msg-final {
+      text-align: center;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      font-style: italic;
+      color: #3A1400;
+      margin-top: 44px;
+      line-height: 1.65;
+    }
+
+    /* ================================================
+       RESPONSIVO
+    ================================================ */
+
+    @media (max-width: 640px) {
+      .titulo-prog {
+        font-size: 1.7rem;
+        letter-spacing: 2px;
+      }
+      .escolas { gap: 24px; }
+      .logo-jk { height: 55px; }
+      .logo-prime { height: 75px; }
+      .logo-topo img { height: 52px; }
+      .palcos-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+      .palco-col h3 { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="btn-voltar-prog">← Início</a>
+
+  <!-- ================================================
+       HEADER ROXO
+  ================================================ -->
+  <div class="sec-header">
+
+    <!-- CCF Educational Group -->
+    <div class="logo-topo">
+      <img src="logo-group.png" alt="CCF Educational Group">
+    </div>
+
+    <!-- Duas escolas -->
+    <div class="escolas">
+      <div><img src="logo-jk.png"    alt="Carlos Chagas Filho School JK" class="logo-jk"></div>
+      <div><img src="logo-prime.png" alt="Prime Bilingual School"         class="logo-prime"></div>
+    </div>
+
+    <h1 class="titulo-prog">PROGRAMAÇÃO COMPLETA</h1>
+    <p class="subtitulo-prog">28 de junho &middot; A partir das 12h</p>
+
+  </div>
+
+  <!-- Onda de transição roxo → dourado -->
+  <div class="wave-wrap">
+    <svg viewBox="0 0 1440 90" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" height="90">
+      <path d="
+        M0,52
+        C80,92 160,12 240,52
+        C320,92 400,12 480,52
+        C560,92 640,12 720,52
+        C800,92 880,12 960,52
+        C1040,92 1120,12 1200,52
+        C1280,92 1360,12 1440,52
+        L1440,90 L0,90 Z
+      " fill="#E8AE00"/>
+    </svg>
+  </div>
+
+  <!-- ================================================
+       PROGRAMAÇÃO
+  ================================================ -->
+  <div class="sec-prog">
+
+    <!-- ── 12h45 — 15h ── -->
+    <div class="bloco">
+      <h2 class="bloco-titulo">12h45 — 15h</h2>
+      <div class="palcos-grid">
+
+        <div class="palco-col">
+          <h3>Palco Interno</h3>
+          <p class="item"><b>12h45</b> Infantil II — CCF Prime</p>
+          <p class="item"><b>13h00</b> Infantil III — CCF Prime</p>
+          <p class="item"><b>13h15</b> Infantil IV — CCF Prime</p>
+          <p class="item"><b>13h30</b> Infantil IV e V — CCF JK</p>
+          <p class="item"><b>13h45</b> Infantil V — CCF Prime</p>
+          <p class="item"><b>14h00</b> 1° ano — CCF JK</p>
+          <p class="item"><b>14h15</b> 1° ano — CCF Prime</p>
+          <p class="item"><b>14h30</b> 2° ano — CCF JK</p>
+          <p class="item"><b>14h45</b> 2°s anos — CCF Prime</p>
+        </div>
+
+        <div class="palco-col">
+          <h3>Palco Externo</h3>
+          <p class="item"><b>13h30</b> 6° ano — CCF Prime</p>
+          <p class="item"><b>13h45</b> 6° ano — CCF JK</p>
+          <p class="item"><b>14h00</b> 7° ano — CCF Prime</p>
+          <p class="item"><b>14h15</b> 7° ano — CCF JK</p>
+          <p class="item"><b>14h30</b> Intervalo</p>
+          <p class="item"><b>14h45</b> 8° ano — CCF JK</p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="divisor"></div>
+
+    <!-- ── 15h — 17h ── -->
+    <div class="bloco">
+      <h2 class="bloco-titulo">15h — 17h</h2>
+      <div class="palcos-grid">
+
+        <div class="palco-col">
+          <h3>Palco Interno</h3>
+          <p class="item"><b>15h00</b> 3° ano — CCF JK</p>
+          <p class="item"><b>15h15</b> 3° ano — CCF Prime</p>
+          <p class="item"><b>15h35</b> 4° ano — CCF JK</p>
+          <p class="item"><b>15h50</b> 4° ano — CCF Prime</p>
+          <p class="item"><b>16h05</b> 5° ano J.M. — CCF JK</p>
+          <p class="item"><b>16h20</b> 5° ano — CCF Prime</p>
+          <p class="item"><b>16h45</b> 5° ano M.M. — CCF JK</p>
+        </div>
+
+        <div class="palco-col">
+          <h3>Palco Externo</h3>
+          <p class="item"><b>15h00</b> 8° ano — CCF Prime</p>
+          <p class="item"><b>15h15</b> 9°s anos — CCF JK</p>
+          <p class="item"><b>15h35</b> 9° ano — CCF Prime</p>
+          <p class="item"><b>15h50</b> 1° Série — CCF JK</p>
+          <p class="item"><b>16h05</b> 1° Série B — CCF Prime</p>
+          <p class="item"><b>16h20</b> Quadrilha dos professores — CCF JK</p>
+          <p class="item"><b>16h45</b> 1° Série A — CCF Prime</p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="divisor"></div>
+
+    <!-- ── 17h — Encerramento ── -->
+    <div class="bloco">
+      <h2 class="bloco-titulo">17h — Encerramento</h2>
+      <div class="palco-unico-wrap">
+        <h3>Palco Externo</h3>
+        <div class="items-centralizados">
+          <p class="item"><b>17h00</b> 2° Série S.J. — CCF JK</p>
+          <p class="item"><b>17h10</b> 2° Série M.C. — CCF JK</p>
+          <p class="item"><b>17h20</b> 3° Série I.N. — CCF JK</p>
+          <p class="item"><b>17h30</b> 3° Série (Casamento e Quadrilha dos formandos) — CCF JK</p>
+          <p class="item"><b>18h</b> Show — Gah &amp; Luan</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="msg-final">
+      Esperamos você para viver essa tradição<br>
+      com a família CCF.
+    </p>
+
+  </div>
+
+</body>
+</html>
